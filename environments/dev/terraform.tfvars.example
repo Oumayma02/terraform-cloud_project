@@ -1,0 +1,25 @@
+# Copy to terraform.tfvars (git-ignored) if you want to override defaults.
+# NEVER put db_password here -> export TF_VAR_db_password instead.
+
+aws_region        = "us-east-1"
+project_name      = "terraform-cloud5"
+environment       = "dev"
+owner             = "oumayma"
+vpc_cidr          = "10.20.0.0/16"
+instance_type     = "t3.micro"
+min_size          = 2
+desired_capacity  = 2
+max_size          = 4
+db_instance_class = "db.t3.micro"
+db_multi_az       = false
+
+# AWS Academy: keep these two as they are
+create_instance_role           = false
+existing_instance_profile_name = "LabInstanceProfile"
+
+# AWS Academy blocks a read the provider does on new S3 buckets: create the bucket with the
+# AWS CLI (docs/troubleshooting.md) and set this to false
+# create_app_bucket = false
+
+# Optional HTTPS (needs an ACM certificate in the same region)
+# certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/xxxxxxxx"

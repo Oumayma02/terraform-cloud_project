@@ -1,0 +1,27 @@
+#!/bin/bash
+set -eu
+
+dnf install -y nginx
+
+# IMDSv2 (token based) - fall back to "unknown" if metadata is unreachable
+TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 60" || true)
+meta() { curl -s -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data/$1" || echo unknown; }
+
+INSTANCE_ID=$(meta instance-id)
+AZ=$(meta placement/availability-zone)
+
+cat > /usr/share/nginx/html/index.html <<HTML
+<!DOCTYPE html>
+<html>
+  <head><title>Terraform Cloud Project</title></head>
+  <body>
+    <h1>Terraform Cloud Project</h1>
+    <p>Environment: ${environment}</p>
+    <p>Host: $(hostname)</p>
+    <p>Instance: $INSTANCE_ID</p>
+    <p>Availability Zone: $AZ</p>
+  </body>
+</html>
+HTML
+
+systemctl enable --now nginx
