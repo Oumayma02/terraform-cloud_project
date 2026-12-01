@@ -136,3 +136,14 @@ jobs:
             } else {
               await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
             }
+
+  # Shown as "skipped" on every pull request: CI never deploys.
+  # Real deployments are done by workflow "2 - Deploy", where the apply job stops and waits
+  # for an administrator (required reviewer on the GitHub Environment) to approve it.
+  apply:
+    name: apply (skipped in CI - needs admin approval in workflow 2)
+    needs: plan
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "apply is never executed by CI"
